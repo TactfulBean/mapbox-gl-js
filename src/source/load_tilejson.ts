@@ -12,7 +12,8 @@ import type {SourceSpecification} from '../style-spec/types';
 export type TileJSONLike = {url?: string, tiles?: Array<string>};
 
 export type Options = Extract<SourceSpecification, TileJSONLike> & TileJSONLike & {
-    data?: TileJSON
+    data?: TileJSON;
+    zoomOffset?: number;
 };
 
 /**
@@ -117,7 +118,7 @@ export function processTileJSON(options: Options, tileJSON: Partial<TileJSON>, r
     const result: TileJSON = pick(
         // explicit source options take precedence over TileJSON
         {...tileJSON as TileJSON, ...options},
-        ['tilejson', 'tiles', 'minzoom', 'maxzoom', 'attribution', 'mapbox_logo', 'bounds', 'extra_bounds', 'scheme', 'tileSize', 'encoding', 'vector_layers', 'raster_layers', 'worldview_options', 'worldview_default', 'worldview']
+        ['tilejson', 'tiles', 'minzoom', 'maxzoom', 'attribution', 'mapbox_logo', 'bounds', 'extra_bounds', 'scheme', 'tileSize', 'encoding', 'vector_layers', 'raster_layers', 'worldview_options', 'worldview_default', 'worldview', 'zoomOffset']
     );
 
     // Prefer TileJSON tiles when both url and tiles are set.
@@ -125,6 +126,7 @@ export function processTileJSON(options: Options, tileJSON: Partial<TileJSON>, r
         result.tiles = tileJSON.tiles;
     }
 
+    result.zoomOffset ??= 0;
     result.tiles = requestManager.canonicalizeTileset(result, options.url);
     return result;
 }

@@ -476,8 +476,9 @@ if (vectorSource) {
 map.addSource("radar", {
     type: "raster",
     tiles: [
-        "https://nowcoast.noaa.gov/arcgis/services/nowcoast/radar_meteo_imagery_nexrad_time/MapServer/WmsServer?bbox={bbox-epsg-3857}&service=WMS&request=GetMap&version=1.3.0&layers=1&styles=&format=image/png&transparent=true&height=256&width=256&crs=EPSG:3857",
+        "https://example.com/wms?bbox={bbox-epsg-4490}&service=WMS&request=GetMap&version=1.1.1&layers=radar&styles=&format=image/png&transparent=true&height=256&width=256&srs=EPSG:4490",
     ],
+    minzoom: 1,
     tileSize: 256,
 });
 

@@ -206,7 +206,7 @@ describe('processTileJSON', () => {
 
         const result = processTileJSON(options, null, rm);
         expect(result).not.toBeInstanceOf(Error);
-        expect(result).toEqual({tiles});
+        expect(result).toEqual({tiles, zoomOffset: 0});
     });
 
     test('returns Error when tileJSON is null and no tiles available', () => {

@@ -62,6 +62,15 @@ describe('CanonicalTileID', () => {
             expect(new CanonicalTileID(15, 9876, 4321).url(['{z}/{x}/{z}_{x}_{y}.json'])).toEqual('15/9876/15_9876_4321.json');
         });
 
+        test('applies a zoom offset to {z}', () => {
+            expect(new CanonicalTileID(0, 0, 0).url(['{z}/{x}/{y}.json'], 'xyz', 1)).toEqual('1/0/0.json');
+        });
+
+        test('uses the EPSG:4490 TMS row numbering', () => {
+            expect(new CanonicalTileID(0, 0, 0).url(['{z}/{x}/{y}.json'], 'tms')).toEqual('0/0/0.json');
+            expect(new CanonicalTileID(2, 1, 0).url(['{z}/{x}/{y}.json'], 'tms')).toEqual('2/1/1.json');
+        });
+
         test('replaces {quadkey}', () => {
             expect(new CanonicalTileID(1, 0, 0).url(['quadkey={quadkey}'])).toEqual('quadkey=0');
             expect(new CanonicalTileID(2, 0, 0).url(['quadkey={quadkey}'])).toEqual('quadkey=00');
@@ -73,8 +82,10 @@ describe('CanonicalTileID', () => {
             expect(new CanonicalTileID(6, 29, 3).url(['quadkey={quadkey}'])).toEqual('quadkey=011123');
         });
 
-        test('replaces {bbox-epsg-3857}', () => {
-            expect(new CanonicalTileID(1, 0, 0).url(['bbox={bbox-epsg-3857}'])).toEqual('bbox=-20037508.342789244,0,0,20037508.342789244');
+        test('replaces every {bbox-epsg-4490} using canonical bounds in longitude/latitude order', () => {
+            const tile = new CanonicalTileID(2, 1, 0);
+            expect(tile.url(['{z}/{x}/{y}?bbox={bbox-epsg-4490}&clip={bbox-epsg-4490}'], 'tms', 1))
+                .toEqual('3/1/1?bbox=-90,0,0,90&clip=-90,0,0,90');
         });
     });
 });
@@ -104,9 +115,7 @@ describe('OverscaledTileID', () => {
     test('.children', () => {
         expect(new OverscaledTileID(0, 0, 0, 0, 0).children(25)).toEqual([
             new OverscaledTileID(1, 0, 1, 0, 0),
-            new OverscaledTileID(1, 0, 1, 1, 0),
-            new OverscaledTileID(1, 0, 1, 0, 1),
-            new OverscaledTileID(1, 0, 1, 1, 1)]);
+            new OverscaledTileID(1, 0, 1, 1, 0)]);
         expect(new OverscaledTileID(0, 0, 0, 0, 0).children(0)).toEqual([new OverscaledTileID(1, 0, 0, 0, 0)]);
     });
 

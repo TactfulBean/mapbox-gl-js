@@ -8,7 +8,7 @@ import {ResourceType} from '../util/ajax';
 import RasterStyleLayer from '../style/style_layer/raster_style_layer';
 import RasterParticleStyleLayer from '../style/style_layer/raster_particle_style_layer';
 import MercatorCoordinate from '../geo/mercator_coordinate';
-import {OverscaledTileID} from './tile_id';
+import {OverscaledTileID, tileRowCount} from './tile_id';
 import {getPointLonLat} from '../data/mrt/mrt.query';
 import LngLat from '../geo/lng_lat';
 import browser from '../util/browser';
@@ -303,7 +303,7 @@ class RasterArrayTileSource extends RasterTileSource<'raster-array'> {
             return;
         }
 
-        const url = this.map._requestManager.normalizeTileURL(tile.tileID.canonical.url(this.tiles, this.scheme), false, this.tileSize);
+        const url = this.map._requestManager.normalizeTileURL(tile.tileID.canonical.url(this.tiles, this.scheme, this.zoomOffset), false, this.tileSize);
 
         tile.source = this.id;
         tile.scope = this.scope;
@@ -596,7 +596,7 @@ class RasterArrayTileSource extends RasterTileSource<'raster-array'> {
     // No controller: the shared promise must settle (the `finally` drains the dedup entry),
     // or a rejected load would block the tile forever.
     private async _fetchTileForQuery(tile: RasterArrayTile): Promise<MapboxRasterTile | null | undefined> {
-        const url = this.map._requestManager.normalizeTileURL(tile.tileID.canonical.url(this.tiles, this.scheme), false, this.tileSize);
+        const url = this.map._requestManager.normalizeTileURL(tile.tileID.canonical.url(this.tiles, this.scheme, this.zoomOffset), false, this.tileSize);
 
         try {
             const request = await this.map._requestManager.transformRequest(url, ResourceType.Tile);
@@ -655,9 +655,10 @@ class RasterArrayTileSource extends RasterTileSource<'raster-array'> {
         const wrap = Math.floor(point.x);
         const px = point.x - wrap;
         const x = Math.floor(px * tiles);
-        const y = Math.floor(point.y * tiles);
-        // Guard for non-Mercator projections that show latitudes beyond the Mercator limit
-        if (x < 0 || x >= tiles || y < 0 || y >= tiles) return null;
+        const numRows = tileRowCount(z);
+        const row = point.y * tiles;
+        if (x < 0 || x >= tiles || row < 0 || row > numRows) return null;
+        const y = Math.min(Math.floor(row), numRows - 1);
         const sourceCache = this.map.style!.getSourceCache(this.id);
         const tileID = new OverscaledTileID(z, wrap, z, x, y);
         return sourceCache!.findLoadedParent(tileID, this.minzoom) as RasterArrayTile | null | undefined;

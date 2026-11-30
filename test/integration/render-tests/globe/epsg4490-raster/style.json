@@ -1,0 +1,38 @@
+{
+  "description": "Samples the southern hemisphere of a zoom-zero EPSG:4490 raster at the geographic UV on the globe.",
+  "version": 8,
+  "metadata": {
+    "test": {
+      "width": 48,
+      "height": 48
+    }
+  },
+  "center": [
+    30,
+    -50
+  ],
+  "zoom": 2,
+  "projection": {
+    "name": "globe"
+  },
+  "sources": {
+    "raster": {
+      "type": "raster",
+      "tiles": [
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAHklEQVR4nGO4o6wMRwxK+9zgiEE54A4cMTy7owxHAP2LFfHELpC1AAAAAElFTkSuQmCC"
+      ],
+      "maxzoom": 0
+    }
+  },
+  "layers": [
+    {
+      "id": "raster",
+      "type": "raster",
+      "source": "raster",
+      "paint": {
+        "raster-fade-duration": 0,
+        "raster-resampling": "nearest"
+      }
+    }
+  ]
+}

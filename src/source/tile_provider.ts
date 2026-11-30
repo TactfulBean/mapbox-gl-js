@@ -202,7 +202,7 @@ export function processTileJSON(options: TileJsonParserOptions, tileJSON: Partia
     }
 
     if (options.tiles && options.tiles.length > 0) {
-        return {tiles: options.tiles} as TileJSON;
+        return {tiles: options.tiles, zoomOffset: options.zoomOffset ?? 0} as TileJSON;
     }
 
     return new Error(`TileJSON is missing required "tiles" property`);

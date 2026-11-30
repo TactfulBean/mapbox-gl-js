@@ -89,7 +89,7 @@ vec4 world_pos;
         merc_world_pos = u_merc_matrix * merc_world_pos;
 
         float opposite_merc_center = mod(u_merc_center.x + 0.5, 1.0);
-        float dist_from_poles = (abs(mercatorY - 0.5) * 2.0);
+        float dist_from_poles = abs(mercatorY - 0.25) * 4.0;
         float range = 0.1;
         v_split_fade = abs(opposite_merc_center - mercatorX);
         v_split_fade = clamp(1.0 - v_split_fade, 0.0, 1.0);

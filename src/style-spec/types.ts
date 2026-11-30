@@ -441,6 +441,10 @@ export type VectorSourceSpecification = {
     "bounds"?: [number, number, number, number],
     "extra_bounds"?: Array<[number, number, number, number]>,
     "scheme"?: "xyz" | "tms",
+    /**
+     * @experimental This property is experimental and subject to change in future versions.
+     */
+    "zoomOffset"?: number,
     "minzoom"?: number,
     "maxzoom"?: number,
     "attribution"?: string,
@@ -459,6 +463,10 @@ export type RasterSourceSpecification = {
     "maxzoom"?: number,
     "tileSize"?: number,
     "scheme"?: "xyz" | "tms",
+    /**
+     * @experimental This property is experimental and subject to change in future versions.
+     */
+    "zoomOffset"?: number,
     "attribution"?: string,
     "volatile"?: boolean,
     [_: string]: unknown
@@ -473,6 +481,10 @@ export type RasterDEMSourceSpecification = {
     "minzoom"?: number,
     "maxzoom"?: number,
     "tileSize"?: number,
+    /**
+     * @experimental This property is experimental and subject to change in future versions.
+     */
+    "zoomOffset"?: number,
     "attribution"?: string,
     "encoding"?: "terrarium" | "mapbox",
     "volatile"?: boolean,
@@ -491,6 +503,10 @@ export type RasterArraySourceSpecification = {
     "minzoom"?: number,
     "maxzoom"?: number,
     "tileSize"?: number,
+    /**
+     * @experimental This property is experimental and subject to change in future versions.
+     */
+    "zoomOffset"?: number,
     "attribution"?: string,
     "rasterLayers"?: unknown,
     "volatile"?: boolean,

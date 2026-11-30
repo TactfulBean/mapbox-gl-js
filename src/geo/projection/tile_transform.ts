@@ -32,7 +32,7 @@ export default function tileTransform(id: {z: number; x: number; y: number}, pro
     const x1 = (id.x) * s;
     const x2 = (id.x + 1) * s;
     const y1 = (id.y) * s;
-    const y2 = (id.y + 1) * s;
+    const y2 = Math.min((id.y + 1) * s, 0.5);
 
     const lng1 = lngFromMercatorX(x1);
     const lng2 = lngFromMercatorX(x2);
@@ -130,7 +130,7 @@ export function tileAABB(
 ): Aabb {
     if (projection.name === 'globe') {
         const tileId = new CanonicalTileID(z, x, y);
-        return aabbForTileOnGlobe(tr, numTiles, tileId, false);
+        return aabbForTileOnGlobe(tr, numTiles, tileId);
     }
 
     const tt = tileTransform({z, x, y}, projection);

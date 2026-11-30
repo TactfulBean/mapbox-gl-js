@@ -855,9 +855,9 @@
       "length": 4,
       "default": [
         -180,
-        -85.051129,
+        -90,
         180,
-        85.051129
+        90
       ],
       "doc": "An array containing the longitude and latitude of the southwest and northeast corners of the source's bounding box in the following order: `[sw.lng, sw.lat, ne.lng, ne.lat]`. When this property is included in a source, no tiles outside of the given bounds are requested by Mapbox GL."
     },
@@ -882,7 +882,18 @@
         }
       },
       "default": "xyz",
-      "doc": "Influences the y direction of the tile coordinates. The global-mercator (aka Spherical Mercator) profile is assumed."
+      "doc": "Influences the y direction of the tile coordinates. The EPSG:4490 tile grid has half as many rows as columns above zoom zero."
+    },
+    "zoomOffset": {
+      "type": "number",
+      "default": 0,
+      "doc": "An offset added to the canonical zoom when substituting the `{z}` token in tile URLs. Use this for tile services whose zoom numbering differs from the map zoom.",
+      "experimental": true,
+      "sdk-support": {
+        "basic functionality": {
+          "js": "3.36.0"
+        }
+      }
     },
     "minzoom": {
       "type": "number",
@@ -944,9 +955,9 @@
       "length": 4,
       "default": [
         -180,
-        -85.051129,
+        -90,
         180,
-        85.051129
+        90
       ],
       "doc": "An array containing the longitude and latitude of the southwest and northeast corners of the source's bounding box in the following order: `[sw.lng, sw.lat, ne.lng, ne.lat]`. When this property is included in a source, no tiles outside of the given bounds are requested by Mapbox GL."
     },
@@ -987,7 +998,18 @@
         }
       },
       "default": "xyz",
-      "doc": "Influences the y direction of the tile coordinates. The global-mercator (aka Spherical Mercator) profile is assumed."
+      "doc": "Influences the y direction of the tile coordinates. The EPSG:4490 tile grid has half as many rows as columns above zoom zero."
+    },
+    "zoomOffset": {
+      "type": "number",
+      "default": 0,
+      "doc": "An offset added to the canonical zoom when substituting the `{z}` token in tile URLs. Use this for tile services whose zoom numbering differs from the map zoom.",
+      "experimental": true,
+      "sdk-support": {
+        "basic functionality": {
+          "js": "3.36.0"
+        }
+      }
     },
     "attribution": {
       "type": "string",
@@ -1035,9 +1057,9 @@
       "length": 4,
       "default": [
         -180,
-        -85.051129,
+        -90,
         180,
-        85.051129
+        90
       ],
       "doc": "An array containing the longitude and latitude of the southwest and northeast corners of the source's bounding box in the following order: `[sw.lng, sw.lat, ne.lng, ne.lat]`. When this property is included in a source, no tiles outside of the given bounds are requested by Mapbox GL."
     },
@@ -1066,6 +1088,17 @@
       "default": 512,
       "units": "pixels",
       "doc": "The minimum visual size to display tiles for this layer. Only configurable for raster layers."
+    },
+    "zoomOffset": {
+      "type": "number",
+      "default": 0,
+      "doc": "An offset added to the canonical zoom when substituting the `{z}` token in tile URLs. Use this for tile services whose zoom numbering differs from the map zoom.",
+      "experimental": true,
+      "sdk-support": {
+        "basic functionality": {
+          "js": "3.36.0"
+        }
+      }
     },
     "attribution": {
       "type": "string",
@@ -1127,9 +1160,9 @@
       "length": 4,
       "default": [
         -180,
-        -85.051129,
+        -90,
         180,
-        85.051129
+        90
       ],
       "doc": "An array containing the longitude and latitude of the southwest and northeast corners of the source's bounding box in the following order: `[sw.lng, sw.lat, ne.lng, ne.lat]`. When this property is included in a source, no tiles outside of the given bounds are requested by Mapbox GL."
     },
@@ -1158,6 +1191,17 @@
       "default": 512,
       "units": "pixels",
       "doc": "The minimum visual size to display tiles for this layer. Only configurable for raster layers."
+    },
+    "zoomOffset": {
+      "type": "number",
+      "default": 0,
+      "doc": "An offset added to the canonical zoom when substituting the `{z}` token in tile URLs. Use this for tile services whose zoom numbering differs from the map zoom.",
+      "experimental": true,
+      "sdk-support": {
+        "basic functionality": {
+          "js": "3.36.0"
+        }
+      }
     },
     "attribution": {
       "type": "string",

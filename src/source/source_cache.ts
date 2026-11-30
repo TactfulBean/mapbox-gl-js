@@ -658,8 +658,6 @@ class SourceCache extends Evented {
             if (this._source.minzoom <= 1.0 && transform.projection.name === 'globe') {
                 idealTileIDs.push(new OverscaledTileID(1, 0, 1, 0, 0));
                 idealTileIDs.push(new OverscaledTileID(1, 0, 1, 1, 0));
-                idealTileIDs.push(new OverscaledTileID(1, 0, 1, 0, 1));
-                idealTileIDs.push(new OverscaledTileID(1, 0, 1, 1, 1));
             }
         } else {
             idealTileIDs = transform.coveringTiles({
@@ -874,13 +872,10 @@ class SourceCache extends Evented {
                     continue; // tile is covered by overzoomed child
                 }
             } else {
-                // Check if all 4 immediate children are loaded (in other words, the missing ideal tile is covered)
+                // Check whether the immediate children cover the missing ideal tile.
                 const children = tileID.children(this._source.maxzoom);
 
-                if (retain.has(children[0]!.key) &&
-                    retain.has(children[1]!.key) &&
-                    retain.has(children[2]!.key) &&
-                    retain.has(children[3]!.key)) continue; // tile is covered by children
+                if (children.every(child => retain.has(child.key))) continue;
             }
 
             // We couldn't find child tiles that entirely cover the ideal tile; look for parents now.

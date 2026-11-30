@@ -15,12 +15,12 @@ import type {Map as MapboxMap} from '../../../src/ui/map';
 
 type Bounds = [number, number, number, number];
 
-const worldBounds: Bounds = [-180, -85.051129, 180, 85.051129];
+const worldBounds: Bounds = [-180, -90, 180, 90];
 const europe: Bounds = [-18.716583, 34.608345, 48.080292, 73.128931];
 const eastAsia: Bounds = [122.871094, 26.431228, 158.730469, 46.800059];
 
-const tileInEastAsia = new OverscaledTileID(8, 0, 8, 217, 98);
-const tileInSouthAmerica = new OverscaledTileID(8, 0, 8, 133, 177);
+const tileInEastAsia = new OverscaledTileID(8, 0, 8, 217, 39);
+const tileInSouthAmerica = new OverscaledTileID(8, 0, 8, 75, 80);
 
 const sourceTypes = [
     ['vector', VectorTileSource],

@@ -3,6 +3,14 @@ import {register} from '../util/web_worker_transfer';
 
 import type {mat4} from 'gl-matrix';
 
+/**
+ * Returns the number of geographic tile rows at a canonical zoom.
+ * @private
+ */
+export function tileRowCount(z: number): number {
+    return 1 << Math.max(0, z - 1);
+}
+
 export class CanonicalTileID {
     z: number;
     x: number;
@@ -31,18 +39,21 @@ export class CanonicalTileID {
                 parent.y === (this.y >> zDifference)));
     }
 
-    // given a list of urls, choose a url template and return a tile URL
-    url(urls: Array<string>, scheme?: string | null): string {
+    // Given a list of URLs, choose a URL template and return a tile URL.
+    // EPSG:4490 tile services commonly number their zoom levels differently
+    // from the map's canonical zoom. `zoomOffset` applies that difference to
+    // the URL's {z} token while keeping the map's tile coordinates unchanged.
+    url(urls: Array<string>, scheme?: string | null, zoomOffset: number = 0): string {
         const bbox = getTileBBox(this.x, this.y, this.z);
         const quadkey = getQuadkey(this.z, this.x, this.y);
 
         return urls[(this.x + this.y) % urls.length]!
             .replace('{prefix}', (this.x % 16).toString(16) + (this.y % 16).toString(16))
-            .replace(/{z}/g, String(this.z))
+            .replace(/{z}/g, String(this.z + zoomOffset))
             .replace(/{x}/g, String(this.x))
-            .replace(/{y}/g, String(scheme === 'tms' ? (Math.pow(2, this.z) - this.y - 1) : this.y))
+            .replace(/{y}/g, String(scheme === 'tms' ? tileRowCount(this.z) - this.y - 1 : this.y))
             .replace('{quadkey}', quadkey)
-            .replace('{bbox-epsg-3857}', bbox);
+            .replace(/{bbox-epsg-4490}/g, bbox);
     }
 
     toString(): string {
@@ -125,12 +136,14 @@ export class OverscaledTileID {
         const z = this.canonical.z + 1;
         const x = this.canonical.x * 2;
         const y = this.canonical.y * 2;
-        return [
+        const children = [
             new OverscaledTileID(z, this.wrap, z, x, y),
-            new OverscaledTileID(z, this.wrap, z, x + 1, y),
-            new OverscaledTileID(z, this.wrap, z, x, y + 1),
-            new OverscaledTileID(z, this.wrap, z, x + 1, y + 1)
+            new OverscaledTileID(z, this.wrap, z, x + 1, y)
         ];
+        if (y + 1 < tileRowCount(z)) {
+            children.push(new OverscaledTileID(z, this.wrap, z, x, y + 1), new OverscaledTileID(z, this.wrap, z, x + 1, y + 1));
+        }
+        return children;
     }
 
     isLessThan(rhs: OverscaledTileID): boolean {
@@ -199,13 +212,13 @@ function getQuadkey(z: number, x: number, y: number) {
 }
 
 function getTileBBox(x: number, y: number, z: number) {
-    const z2 = 2 ** z;
-    const worldSize = 2 * Math.PI * 6378137;
-    const minX = worldSize * (x / z2 - 0.5);
-    const minY = worldSize * (0.5 - (y + 1) / z2);
-    const maxX = minX + worldSize / z2;
-    const maxY = minY + worldSize / z2;
-    return `${minX},${minY},${maxX},${maxY}`;
+    const tileSize = 360 / (2 ** z);
+    return [
+        x * tileSize - 180,
+        90 - (y + 1) * tileSize,
+        (x + 1) * tileSize - 180,
+        90 - y * tileSize
+    ].join(',');
 }
 
 // For all four borders: 0 - left, 1, right, 2 - top, 3 - bottom
@@ -229,9 +242,9 @@ export const neighborCoord = [
         return new OverscaledTileID(coord.overscaledZ, w, coord.canonical.z, x, coord.canonical.y);
     },
     (coord: OverscaledTileID): OverscaledTileID => new OverscaledTileID(coord.overscaledZ, coord.wrap, coord.canonical.z, coord.canonical.x,
-        (coord.canonical.y === 0 ? 1 << coord.canonical.z : coord.canonical.y) - 1),
+        (coord.canonical.y === 0 ? tileRowCount(coord.canonical.z) : coord.canonical.y) - 1),
     (coord: OverscaledTileID): OverscaledTileID => new OverscaledTileID(coord.overscaledZ, coord.wrap, coord.canonical.z, coord.canonical.x,
-        coord.canonical.y === (1 << coord.canonical.z) - 1 ? 0 : coord.canonical.y + 1)
+        coord.canonical.y === tileRowCount(coord.canonical.z) - 1 ? 0 : coord.canonical.y + 1)
 ] as const;
 
 register(CanonicalTileID, 'CanonicalTileID');

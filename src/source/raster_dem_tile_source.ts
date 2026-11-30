@@ -1,6 +1,6 @@
 import {ResourceType} from '../util/ajax';
 import {parseExpiryData} from '../util/util';
-import {OverscaledTileID} from './tile_id';
+import {OverscaledTileID, tileRowCount} from './tile_id';
 import {parseTileJSONRequest} from './load_tilejson';
 import {processTileJSON} from './tile_provider';
 import RasterTileSource from './raster_tile_source';
@@ -67,7 +67,7 @@ class RasterDEMTileSource extends RasterTileSource<'raster-dem'> {
     override async loadTile(tile: Tile, callback: Callback<undefined>): Promise<void> {
         if (tile.actor && tile.state !== 'expired') return;
 
-        const url = this.map._requestManager.normalizeTileURL(tile.tileID.canonical.url(this.tiles, this.scheme), false, this.tileSize);
+        const url = this.map._requestManager.normalizeTileURL(tile.tileID.canonical.url(this.tiles, this.scheme, this.zoomOffset), false, this.tileSize);
 
         // tile.actor stays synchronous so an abort/reload sees the live actor immediately.
         tile.actor = this.dispatcher.getActor();
@@ -155,7 +155,7 @@ class RasterDEMTileSource extends RasterTileSource<'raster-dem'> {
             neighboringTiles[new OverscaledTileID(tileID.overscaledZ, nxw, canonical.z, nx, canonical.y - 1).key] = {backfilled: false};
         }
         // Add lower neighboringTiles
-        if (canonical.y + 1 < dim) {
+        if (canonical.y + 1 < tileRowCount(canonical.z)) {
             neighboringTiles[new OverscaledTileID(tileID.overscaledZ, pxw, canonical.z, px, canonical.y + 1).key] = {backfilled: false};
             neighboringTiles[new OverscaledTileID(tileID.overscaledZ, tileID.wrap, canonical.z, canonical.x, canonical.y + 1).key] = {backfilled: false};
             neighboringTiles[new OverscaledTileID(tileID.overscaledZ, nxw, canonical.z, nx, canonical.y + 1).key] = {backfilled: false};

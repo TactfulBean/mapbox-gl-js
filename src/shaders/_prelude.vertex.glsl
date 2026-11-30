@@ -103,7 +103,7 @@ float mercatorXfromLng(float lng) {
 }
 
 float mercatorYfromLat(float lat) {
-    return (180.0 - (RAD_TO_DEG * log(tan(PI / 4.0 + lat / 2.0 * DEG_TO_RAD)))) / 360.0;
+    return (90.0 - lat) / 360.0;
 }
 
 vec3 latLngToECEF(vec2 latLng) {

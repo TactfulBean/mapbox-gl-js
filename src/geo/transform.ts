@@ -13,7 +13,7 @@ import {FreeCamera, FreeCameraOptions, orientationFromFrame} from '../ui/free_ca
 import assert from '../style-spec/util/assert';
 import getProjectionAdjustments, {getProjectionAdjustmentInverted, getScaleAdjustment, getProjectionInterpolationT} from './projection/adjustments';
 import {getPixelsToTileUnitsMatrix} from '../source/pixels_to_tile_units';
-import {UnwrappedTileID, OverscaledTileID, CanonicalTileID, calculateKey} from '../source/tile_id';
+import {UnwrappedTileID, OverscaledTileID, calculateKey, tileRowCount} from '../source/tile_id';
 import {
     GLOBE_ZOOM_THRESHOLD_MIN,
     GLOBE_ZOOM_THRESHOLD_MAX,
@@ -22,12 +22,12 @@ import {
 import {
     calculateGlobeMatrix,
     polesInViewport,
-    aabbForTileOnGlobe,
 } from '../geo/projection/globe_util';
 import {projectClamped} from '../symbol/projection';
 import {edgeIntersectsBox, polygonIntersectsBox} from '../util/intersection_tests';
 
 import type {mat2} from 'gl-matrix';
+import type {CanonicalTileID} from '../source/tile_id';
 import type {Aabb} from '../util/primitives';
 import type Projection from '../geo/projection/projection';
 import type {Elevation} from '../terrain/elevation';
@@ -949,7 +949,7 @@ class Transform {
             const xMaxInsideRange = tileId.x + 1 < tiles;
             const xMinInsideRange = tileId.x > 0;
 
-            const yMaxInsideRange = tileId.y + 1 < tiles;
+            const yMaxInsideRange = tileId.y + 1 < tileRowCount(tileId.z);
             const yMinInsideRange = tileId.y > 0;
 
             const leftWrap = id.wrap - (xMinInsideRange ? 0 : 1);
@@ -1101,6 +1101,7 @@ class Transform {
 
         const p1 = new Point(0, 0);
         const p2 = new Point(0, 0);
+        const numRows = tileRowCount(maxZoom);
 
         const findTileIntersections = (e1: vec3, e2: vec3) => {
             const e1X = Math.floor(e1[0]);
@@ -1125,6 +1126,7 @@ class Transform {
 
                 for (let dy = -1; dy <= 1; dy++) {
                     const y = e1Y + dy;
+                    if (y < 0 || y >= numRows) continue;
 
                     // Convert e1 and e2 (y coord) to the coordinate space of the current tile
                     p1.y = e1TileY - dy * EXTENT;
@@ -1243,7 +1245,7 @@ class Transform {
         const minX = Math.max(0, Math.floor(Math.min(cx0, cx1, cx2, cx3)));
         const maxX = Math.min(numTiles - 1, Math.ceil(Math.max(cx0, cx1, cx2, cx3)) - 1);
         const minY = Math.max(0, Math.floor(Math.min(cy0, cy1, cy2, cy3)));
-        const maxY = Math.min(numTiles - 1, Math.ceil(Math.max(cy0, cy1, cy2, cy3)) - 1);
+        const maxY = Math.min(tileRowCount(maxZoom) - 1, Math.ceil(Math.max(cy0, cy1, cy2, cy3)) - 1);
 
         for (let y = minY; y <= maxY; y++) {
             for (let x = minX; x <= maxX; x++) {
@@ -1554,20 +1556,9 @@ class Transform {
             const y = it.y;
             let fullyVisible = it.fullyVisible;
 
-            const isPoleNeighbourAndGlobeProjection = () => {
-                return this.projection.name === 'globe' && (it.y === 0 || it.y === (1 << it.zoom) - 1);
-            };
-
             // Visibility of a tile is not required if any of its ancestor is fully inside the frustum
             if (!fullyVisible) {
-                let intersectResult = verticalFrustumIntersect ? it.aabb.intersects(cameraFrustum) : it.aabb.intersectsFlat(cameraFrustum);
-
-                // For globe projection and pole neighboouring tiles - clip against pole segments as well
-                if (intersectResult === 0 && isPoleNeighbourAndGlobeProjection()) {
-                    const tileId = new CanonicalTileID(it.zoom, x, y);
-                    const poleAABB = aabbForTileOnGlobe(this, numTiles, tileId, true);
-                    intersectResult = poleAABB.intersects(cameraFrustum);
-                }
+                const intersectResult = verticalFrustumIntersect ? it.aabb.intersects(cameraFrustum) : it.aabb.intersectsFlat(cameraFrustum);
 
                 if (intersectResult === 0) {
                     continue;
@@ -1585,14 +1576,7 @@ class Transform {
 
                 let visibility: QuadrantMask = QuadrantVisibility.None;
                 if (!fullyVisible) {
-                    let intersectResult = verticalFrustumIntersect ? it.aabb.intersectsPrecise(cameraFrustum) : it.aabb.intersectsPreciseFlat(cameraFrustum);
-
-                    // For globe projection and pole neighboouring tiles - clip against pole segments as well
-                    if (intersectResult === 0 && isPoleNeighbourAndGlobeProjection()) {
-                        const tileId = new CanonicalTileID(it.zoom, x, y);
-                        const poleAABB = aabbForTileOnGlobe(this, numTiles, tileId, true);
-                        intersectResult = poleAABB.intersectsPrecise(cameraFrustum);
-                    }
+                    const intersectResult = verticalFrustumIntersect ? it.aabb.intersectsPrecise(cameraFrustum) : it.aabb.intersectsPreciseFlat(cameraFrustum);
 
                     if (intersectResult === 0) {
                         continue;
@@ -1625,7 +1609,9 @@ class Transform {
                 continue;
             }
 
-            for (let i = 0; i < 4; i++) {
+            // The root has two children. Each subsequent tile has four.
+            const childCount = it.zoom === 0 ? 2 : 4;
+            for (let i = 0; i < childCount; i++) {
                 const childX = (x << 1) + (i % 2);
                 const childY = (y << 1) + (i >> 1);
 

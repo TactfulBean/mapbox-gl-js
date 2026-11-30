@@ -10,7 +10,7 @@ import sourceFixture from '../../fixtures/source.json';
 
 function createSource(options, transformCallback, throwOnError = true) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
-    const source = new RasterTileSource('id', options, {send() {}}, options.eventedParent);
+    const source = new RasterTileSource('id', options, {send() {}, getActor: () => ({notify() {}})}, options.eventedParent);
 
     source.onAdd({
         transform: {angle: 0, pitch: 0, showCollisionBoxes: false},
@@ -71,8 +71,8 @@ describe('RasterTileSource', () => {
 
         const e = await waitFor(source, "data");
         if (e.sourceDataType === 'metadata') {
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 96, 132))).toBeFalsy();
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 95, 132))).toBeTruthy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 96, 67))).toBeFalsy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 95, 67))).toBeTruthy();
         }
     });
 
@@ -105,8 +105,8 @@ describe('RasterTileSource', () => {
 
         const e = await waitFor(source, "data");
         if (e.sourceDataType === 'metadata') {
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 96, 132))).toBeFalsy();
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 95, 132))).toBeTruthy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 96, 67))).toBeFalsy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 95, 67))).toBeTruthy();
         }
     });
 
@@ -315,6 +315,37 @@ describe('RasterTileSource', () => {
             expect(source.attribution).toEqual('Mapbox');
             expect(source.serialize()).toEqual({type: 'raster', url: '/new-source.json'});
         }
+    });
+
+    test.each([[undefined, 3], [0, 2]])('requests tiles with the resolved zoom offset %s after a URL update', async (zoomOffset, initialZoom) => {
+        const tiles = ['http://example.com/{z}/{x}/{y}.png?bbox={bbox-epsg-4490}'];
+        const expectedTileURLs = [initialZoom, 2].map((z) => `http://example.com/${z}/1/0.png?bbox=-90,0,0,90`);
+        const requestedTileURLs: string[] = [];
+        mockFetch({
+            '/source.json': () => new Response(JSON.stringify({tiles, zoomOffset: 1})),
+            '/new-source.json': () => new Response(JSON.stringify({tiles})),
+            'http://example.com/': async (request: Request) => {
+                requestedTileURLs.push(request.url);
+                return new Response(await getPNGResponse());
+            }
+        });
+
+        const source = createSource({url: '/source.json', ...(zoomOffset === undefined ? {} : {zoomOffset})});
+        const loadTile = () => new Promise<void>((resolve, reject) => {
+            const tile = {tileID: new OverscaledTileID(2, 0, 2, 1, 0), setExpiryData() {}, setTexture() {}};
+            source.loadTile(tile, (error?: Error) => {
+                if (error) reject(error);
+                else resolve();
+            });
+        });
+
+        await waitFor(source, 'data');
+        await loadTile();
+        source.setUrl('/new-source.json');
+        await waitFor(source, 'data');
+        await loadTile();
+
+        expect(requestedTileURLs).toEqual(expectedTileURLs);
     });
 
     test('supports tiles property updates', async () => {

@@ -36,10 +36,13 @@ import type {
  *     tileSize: 256
  * });
  *
+ * The WMS endpoint in the following example must support EPSG:4490 with longitude/latitude axis order.
+ *
  * @example
  * map.addSource('some id', {
  *     type: 'raster',
- *     tiles: ['https://img.nj.gov/imagerywms/Natural2015?bbox={bbox-epsg-3857}&format=image/png&service=WMS&version=1.1.1&request=GetMap&srs=EPSG:3857&transparent=true&width=256&height=256&layers=Natural2015'],
+ *     tiles: ['https://example.com/wms?bbox={bbox-epsg-4490}&format=image/png&service=WMS&version=1.1.1&request=GetMap&srs=EPSG:4490&transparent=true&width=256&height=256&layers=imagery'],
+ *     minzoom: 1,
  *     tileSize: 256
  * });
  *
@@ -55,6 +58,7 @@ class RasterTileSource<T = 'raster'> extends Evented<SourceEvents> implements IS
     maxzoom: number;
     url!: string;
     scheme: string;
+    zoomOffset: number;
     attribution: string | undefined;
     // eslint-disable-next-line camelcase
     mapbox_logo: boolean | undefined;
@@ -94,11 +98,12 @@ class RasterTileSource<T = 'raster'> extends Evented<SourceEvents> implements IS
         this.maxzoom = 22;
         this.roundZoom = true;
         this.scheme = 'xyz';
+        this.zoomOffset = 0;
         this.tileSize = 512;
         this._loaded = false;
 
         this._options = {type: 'raster', ...(options as Omit<typeof options, 'type'>)};
-        Object.assign(this, pick(options, ['url', 'scheme', 'tileSize']));
+        Object.assign(this, pick(options, ['url', 'scheme', 'tileSize', 'zoomOffset']));
     }
 
     load(callback?: Callback<undefined>) {
@@ -315,7 +320,7 @@ class RasterTileSource<T = 'raster'> extends Evented<SourceEvents> implements IS
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
     async loadTile(tile: Tile, callback: Callback<undefined>): Promise<void> {
         const use2x = browser.devicePixelRatio >= 2;
-        const url = this.map._requestManager.normalizeTileURL(tile.tileID.canonical.url(this.tiles, this.scheme), use2x, this.tileSize);
+        const url = this.map._requestManager.normalizeTileURL(tile.tileID.canonical.url(this.tiles, this.scheme, this.zoomOffset), use2x, this.tileSize);
         const controller = new AbortController();
         tile.request = controller;
 

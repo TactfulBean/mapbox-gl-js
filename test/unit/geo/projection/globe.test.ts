@@ -3,11 +3,26 @@
 import {describe, test, expect} from '../../../util/vitest';
 import Transform from '../../../../src/geo/transform';
 import LngLat from '../../../../src/geo/lng_lat';
-import {OverscaledTileID} from '../../../../src/source/tile_id';
-import {getLatitudinalLod} from '../../../../src/geo/projection/globe_util';
+import {CanonicalTileID, OverscaledTileID} from '../../../../src/source/tile_id';
+import {getLatitudinalLod, tileCornersToBounds} from '../../../../src/geo/projection/globe_util';
 import {MAX_MERCATOR_LATITUDE} from '../../../../src/geo/mercator_coordinate';
 
 describe('Globe', () => {
+    test('clips the EPSG:4490 root tile to geographic bounds', () => {
+        expect(tileCornersToBounds(new CanonicalTileID(0, 0, 0)).toArray()).toEqual([[-180, -90], [180, 90]]);
+    });
+
+    test('covers the EPSG:4490 southern hemisphere using valid rows', () => {
+        const transform = new Transform();
+        transform.resize(200, 200);
+        transform.setProjection({name: 'globe'});
+        transform.zoom = 1;
+        transform.center = new LngLat(30, -65);
+        const tiles = transform.coveringTiles({tileSize: 512, minzoom: 1, maxzoom: 1});
+        expect(tiles.map(tile => tile.canonical.toString())).toEqual(expect.arrayContaining(['1/1/0']));
+        expect(tiles.every(tile => tile.canonical.y === 0)).toBe(true);
+    });
+
     test('pointCoordinate', () => {
         const tr = new Transform();
         tr.resize(512, 512);

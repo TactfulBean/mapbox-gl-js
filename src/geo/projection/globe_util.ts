@@ -44,10 +44,8 @@ const GLOBE_LOW_ZOOM_TILE_AABBS = [
     // z == 0
     new Aabb([GLOBE_MIN, GLOBE_MIN, GLOBE_MIN], [GLOBE_MAX, GLOBE_MAX, GLOBE_MAX]),
     // z == 1
-    new Aabb([GLOBE_MIN, GLOBE_MIN, GLOBE_MIN], [0, 0, GLOBE_MAX]), // x=0, y=0
-    new Aabb([0, GLOBE_MIN, GLOBE_MIN], [GLOBE_MAX, 0, GLOBE_MAX]), // x=1, y=0
-    new Aabb([GLOBE_MIN, 0, GLOBE_MIN], [0, GLOBE_MAX, GLOBE_MAX]), // x=0, y=1
-    new Aabb([0, 0, GLOBE_MIN], [GLOBE_MAX, GLOBE_MAX, GLOBE_MAX])  // x=1, y=1
+    new Aabb([GLOBE_MIN, GLOBE_MIN, GLOBE_MIN], [0, GLOBE_MAX, GLOBE_MAX]), // western hemisphere
+    new Aabb([0, GLOBE_MIN, GLOBE_MIN], [GLOBE_MAX, GLOBE_MAX, GLOBE_MAX]) // eastern hemisphere
 ];
 
 export function globePointCoordinate(tr: Transform, x: number, y: number, clampToHorizon: boolean = true): MercatorCoordinate | null | undefined {
@@ -161,7 +159,7 @@ export function localExtremum(arc: Arc, dim: number): number | null | undefined 
 
 export function globeTileBounds(id: CanonicalTileID): Aabb {
     if (id.z <= 1) {
-        return GLOBE_LOW_ZOOM_TILE_AABBS[id.z + id.y * 2 + id.x]!;
+        return GLOBE_LOW_ZOOM_TILE_AABBS[id.z + id.x]!;
     }
 
     // After zoom 1 surface function is monotonic for all tile patches
@@ -219,12 +217,10 @@ function transformPoints(corners: Array<vec3>, globeMatrix: mat4, scale: number)
 }
 
 // Returns AABB in world/camera space scaled by numTiles / tr.worldSize
-// extendToPoles - extend tiles neighboring to north / south pole segments with the north/south pole point
 export function aabbForTileOnGlobe(
     tr: Transform,
     numTiles: number,
     tileId: CanonicalTileID,
-    extendToPoles: boolean,
 ): Aabb {
     const scale = numTiles / tr.worldSize;
     const m = tr.globeMatrix;
@@ -249,7 +245,7 @@ export function aabbForTileOnGlobe(
     // Simplified aabb is computed by first encapsulating 4 transformed corner points of the tile.
     // The resulting aabb is not complete yet as curved edges of the tile might span outside of the boundaries.
     // It is enough to extend the aabb to contain only the edge that's closest to the center point.
-    const bounds = tileCornersToBounds(tileId, extendToPoles);
+    const bounds = tileCornersToBounds(tileId);
 
     const corners = boundsToECEF(bounds, GLOBE_RADIUS + globeMetersToEcef(tr._tileCoverLift));
 
@@ -365,11 +361,10 @@ export function tileCornersToBounds(
         y,
         z,
     }: CanonicalTileID,
-    extendToPoles: boolean = false,
 ): LngLatBounds {
     const s = 1.0 / (1 << z);
-    const sw = new LngLat(lngFromMercatorX(x * s), y === (1 << z) - 1 && extendToPoles ? -90 : latFromMercatorY((y + 1) * s));
-    const ne = new LngLat(lngFromMercatorX((x + 1) * s), y === 0 && extendToPoles ? 90 : latFromMercatorY(y * s));
+    const sw = new LngLat(lngFromMercatorX(x * s), Math.max(-90, latFromMercatorY((y + 1) * s)));
+    const ne = new LngLat(lngFromMercatorX((x + 1) * s), Math.max(-90, latFromMercatorY(y * s)));
     return new LngLatBounds(sw, ne);
 }
 
@@ -437,7 +432,7 @@ export function tileCoordToECEF(x: number, y: number, id: CanonicalTileID, radiu
     const tileCount = 1 << id.z;
     const mercatorX = (x / EXTENT + id.x) / tileCount;
     const mercatorY = (y / EXTENT + id.y) / tileCount;
-    const lat = latFromMercatorY(mercatorY);
+    const lat = clamp(latFromMercatorY(mercatorY), -90, 90);
     const lng = lngFromMercatorX(mercatorX);
     const pos = latLngToECEF(lat, lng, radius);
     return pos;
