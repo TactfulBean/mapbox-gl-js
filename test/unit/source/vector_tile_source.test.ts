@@ -217,7 +217,7 @@ describe('VectorTileSource', () => {
     }
 
     testScheme('xyz', 'http://example.com/10/5/5.png');
-    testScheme('tms', 'http://example.com/10/5/1018.png');
+    testScheme('tms', 'http://example.com/10/5/506.png');
 
     function testRemoteScheme(scheme, expectedURL) {
         test(`remote scheme "${scheme}"`, async () => {
@@ -254,7 +254,7 @@ describe('VectorTileSource', () => {
     }
 
     testRemoteScheme('xyz', 'http://example.com/10/5/5.png');
-    testRemoteScheme('tms', 'http://example.com/10/5/1018.png');
+    testRemoteScheme('tms', 'http://example.com/10/5/506.png');
 
     // Captures the `frcCoverage` block of params sent to the worker for a given painter state.
     // Builds a real VectorTileSource and intercepts dispatcher.send before metadata loads,
@@ -670,8 +670,8 @@ describe('VectorTileSource', () => {
         });
         const e = await waitFor(source, "data");
         if (e.sourceDataType === 'metadata') {
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 96, 132))).toBeFalsy();
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 95, 132))).toBeTruthy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 96, 67))).toBeFalsy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 95, 67))).toBeTruthy();
         }
     });
 
@@ -691,16 +691,16 @@ describe('VectorTileSource', () => {
         const e = await waitFor(source, "data");
         if (e.sourceDataType === 'metadata') {
             // Tile in South America - should be outside all bounds
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 133, 177))).toBeFalsy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 75, 80))).toBeFalsy();
 
             // Tile in Europe (part of extra_bounds[0])
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 136, 87))).toBeTruthy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 136, 30))).toBeTruthy();
 
             // Tile in East Asia (part of extra_bounds[1])
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 217, 98))).toBeTruthy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 217, 39))).toBeTruthy();
 
             // Tile in North America (part of extra_bounds[2])
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 75, 96))).toBeTruthy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 75, 40))).toBeTruthy();
         }
     });
 
@@ -733,8 +733,8 @@ describe('VectorTileSource', () => {
 
         const e = await waitFor(source, "data");
         if (e.sourceDataType === 'metadata') {
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 96, 132))).toBeFalsy();
-            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 95, 132))).toBeTruthy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 96, 67))).toBeFalsy();
+            expect(source.hasTile(new OverscaledTileID(8, 0, 8, 95, 67))).toBeTruthy();
         }
     });
 

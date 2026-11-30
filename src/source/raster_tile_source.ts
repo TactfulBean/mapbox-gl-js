@@ -36,10 +36,13 @@ import type {
  *     tileSize: 256
  * });
  *
+ * The WMS endpoint in the following example must support EPSG:4490 with longitude/latitude axis order.
+ *
  * @example
  * map.addSource('some id', {
  *     type: 'raster',
- *     tiles: ['https://img.nj.gov/imagerywms/Natural2015?bbox={bbox-epsg-3857}&format=image/png&service=WMS&version=1.1.1&request=GetMap&srs=EPSG:3857&transparent=true&width=256&height=256&layers=Natural2015'],
+ *     tiles: ['https://example.com/wms?bbox={bbox-epsg-4490}&format=image/png&service=WMS&version=1.1.1&request=GetMap&srs=EPSG:4490&transparent=true&width=256&height=256&layers=imagery'],
+ *     minzoom: 1,
  *     tileSize: 256
  * });
  *

@@ -47,7 +47,7 @@ export class CanonicalTileID {
             // The 4490 grid has half as many rows as the square Mapbox grid.
             .replace(/{y}/g, String(scheme === 'tms' ? (this.z === 0 ? 0 : Math.pow(2, this.z - 1) - this.y - 1) : this.y))
             .replace('{quadkey}', quadkey)
-            .replace('{bbox-epsg-3857}', bbox);
+            .replace(/{bbox-epsg-4490}/g, bbox);
     }
 
     toString(): string {

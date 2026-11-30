@@ -139,6 +139,7 @@ export function processTileJSON(options: Options, tileJSON: Partial<TileJSON>, r
         result.tiles = tileJSON.tiles;
     }
 
+    result.zoomOffset ??= 0;
     result.tiles = requestManager.canonicalizeTileset(result, options.url);
     return result;
 }

@@ -16,6 +16,7 @@ export type TileJSON = {
     data?: Array<string>;
     minzoom?: number;
     maxzoom?: number;
+    zoomOffset?: number;
     bounds?: [number, number, number, number];
     extra_bounds?: Array<[number, number, number, number]>;
     center?: [number, number, number];

@@ -57,8 +57,10 @@ describe('CanonicalTileID', () => {
             expect(new CanonicalTileID(6, 29, 3).url(['quadkey={quadkey}'])).toEqual('quadkey=011123');
         });
 
-        test('replaces {bbox-epsg-3857}', () => {
-            expect(new CanonicalTileID(1, 0, 0).url(['bbox={bbox-epsg-3857}'])).toEqual('bbox=-180,-90,0,90');
+        test('replaces every {bbox-epsg-4490} using canonical bounds in longitude/latitude order', () => {
+            const tile = new CanonicalTileID(2, 1, 0);
+            expect(tile.url(['{z}/{x}/{y}?bbox={bbox-epsg-4490}&clip={bbox-epsg-4490}'], 'tms', 1))
+                .toEqual('3/1/1?bbox=-90,0,0,90&clip=-90,0,0,90');
         });
     });
 });
